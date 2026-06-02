@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>투자 포트폴리오</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;padding-bottom:100px}
+button,input,select{font-family:inherit}
+
+.header{background:#161b22;border-bottom:1px solid #30363d;padding:14px 14px 0;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.title{font-size:17px;font-weight:700}.title span{color:#58a6ff}
+.sub{font-size:10px;color:#6e7681;font-family:'DM Mono',monospace;margin-top:2px}
+.hdr-btns{display:flex;gap:6px}
+.hdr-btn{background:transparent;border:1px solid #30363d;color:#8b949e;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.hdr-btn.on{background:#58a6ff;border-color:#58a6ff;color:#000}
+.hdr-btn.gold{color:#e3b341;border-color:rgba(227,179,65,0.4)}
+.tabs{display:flex}
+.tab{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;color:#6e7681;font-size:13px;padding:9px 0;font-weight:400;cursor:pointer}
+.tab.on{border-bottom-color:#58a6ff;color:#58a6ff;font-weight:700}
+
+/* 통계바 */
+.stats{display:flex;background:#1c2128;border-bottom:1px solid #30363d}
+.stat{flex:1;padding:8px 4px;text-align:center;border-right:1px solid #30363d}
+.stat:last-child{border-right:none}
+.stat-label{font-size:10px;color:#6e7681;margin-bottom:2px}
+.stat-val{font-size:14px;font-weight:700;font-family:'DM Mono',monospace}
+
+/* 비교표 */
+.cmp-wrap{display:none;padding:8px 12px 0}
+.cmp-box{background:#161b22;border:1px solid #30363d;border-radius:10px;overflow:hidden}
+.cmp-table{width:100%;border-collapse:collapse}
+.cmp-table th{background:#1c2128;font-size:10px;font-weight:600;color:#6e7681;padding:7px 10px;text-align:right;border-bottom:1px solid #30363d;border-right:1px solid #30363d}
+.cmp-table th:first-child{text-align:left}
+.cmp-table th:last-child{border-right:none}
+.cmp-table td{padding:9px 10px;font-size:13px;font-family:'DM Mono',monospace;text-align:right;border-right:1px solid #30363d}
+.cmp-table td:first-child{text-align:left;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:600;color:#6e7681;border-right:1px solid #30363d}
+.cmp-table td:last-child{border-right:none}
+.cmp-table tr:first-child td{border-bottom:1px solid rgba(48,54,61,0.6)}
+.delta{font-size:11px;margin-left:3px}
+
+.body{padding:12px}
+
+/* 탭0 */
+.overview-wrap{background:#161b22;border:1px solid #30363d;border-radius:10px;overflow:hidden;margin-bottom:12px}
+table.ov{width:100%;border-collapse:collapse}
+table.ov thead th{background:#1c2128;font-size:11px;font-weight:500;color:#6e7681;padding:10px 12px;text-align:right;border-bottom:1px solid #30363d;white-space:nowrap}
+table.ov thead th:first-child{text-align:left}
+table.ov tbody tr{border-bottom:1px solid rgba(48,54,61,0.6)}
+table.ov tbody tr:last-child{border-bottom:none}
+table.ov tbody td{padding:11px 12px;font-size:13px;text-align:right;font-family:'DM Mono',monospace;vertical-align:middle}
+table.ov tbody td:first-child{text-align:left;font-family:'Noto Sans KR',sans-serif;font-weight:500;font-size:13px}
+table.ov tfoot td{padding:11px 12px;font-size:13px;text-align:right;font-family:'DM Mono',monospace;font-weight:700;background:#1c2128;border-top:1px solid #30363d}
+table.ov tfoot td:first-child{text-align:left;font-family:'Noto Sans KR',sans-serif}
+.tag{font-size:10px;padding:1px 6px;border-radius:4px;margin-left:5px;vertical-align:middle;font-family:'DM Mono',monospace}
+.bar-cell{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.bar-bg{width:44px;height:4px;background:#1c2128;border-radius:2px;overflow:hidden;flex-shrink:0}
+.bar-fill{height:100%;border-radius:2px}
+.cash-val{color:#e3b341;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;font-weight:700}
+.inline-input{background:rgba(88,166,255,0.1);border:1px solid #58a6ff;border-radius:6px;color:#58a6ff;font-family:'DM Mono',monospace;font-size:13px;padding:4px 8px;text-align:right;outline:none;width:90px}
+.action-cell{display:flex;gap:4px;justify-content:flex-end}
+.btn-mod{background:rgba(88,166,255,0.15);border:none;color:#58a6ff;border-radius:5px;font-size:11px;padding:4px 10px;cursor:pointer}
+.btn-del{background:rgba(247,129,102,0.15);border:none;color:#f78166;border-radius:5px;font-size:11px;padding:4px 10px;cursor:pointer}
+.add-row-btn{width:100%;background:transparent;border:1px dashed #30363d;color:#6e7681;border-radius:8px;padding:12px;font-size:13px;margin-top:6px;cursor:pointer}
+.hint{font-size:11px;color:#6e7681;text-align:center;margin-top:8px}
+
+/* 탭1 */
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acc-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:12px}
+.acc-name{font-size:11px;color:#6e7681;margin-bottom:6px;font-weight:500}
+.acc-total{font-family:'DM Mono',monospace;font-size:19px;font-weight:600;margin-bottom:2px}
+.acc-unit{font-size:10px;color:#6e7681;margin-bottom:6px}
+.acc-item{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #30363d;padding-top:6px;margin-top:6px}
+.acc-item-name{font-size:12px;color:#8b949e}
+.acc-item-input{background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.25);border-radius:6px;color:#58a6ff;font-family:'DM Mono',monospace;font-size:12px;padding:4px 8px;text-align:right;outline:none;width:80px}
+.acc-item-input:focus{border-color:#58a6ff;background:rgba(88,166,255,0.14)}
+
+/* 탭2 */
+.add-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-bottom:12px}
+.add-label{font-size:12px;color:#6e7681;margin-bottom:8px}
+.stepper{display:flex;align-items:center;gap:8px}
+.step-btn{width:40px;height:40px;background:#1c2128;border:1px solid #30363d;color:#e6edf3;border-radius:8px;font-size:22px;font-weight:300;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.step-input{flex:1;background:#1c2128;border:1px solid #30363d;border-radius:8px;color:#58a6ff;font-family:'DM Mono',monospace;font-size:17px;font-weight:600;padding:9px 12px;text-align:center;outline:none}
+.step-unit{font-size:12px;color:#6e7681;flex-shrink:0}
+.add-info{font-size:11px;color:#6e7681;margin-top:8px;text-align:center}
+.rbal-card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-bottom:10px}
+.rbal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rbal-name{font-weight:600;font-size:14px}
+.rbal-cur{font-family:'DM Mono',monospace;color:#8b949e;font-size:12px}
+.pct-select-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pct-label{font-size:11px;color:#6e7681;white-space:nowrap}
+.pct-select-arr{flex:1;position:relative;display:flex;align-items:center}
+.pct-select{width:100%;background:rgba(227,179,65,0.08);border:1px solid rgba(227,179,65,0.35);border-radius:8px;color:#e3b341;font-family:'DM Mono',monospace;font-size:16px;font-weight:700;padding:10px 32px 10px 12px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:center}
+.pct-select option{background:#1c2128;color:#e6edf3;font-size:14px}
+.pct-arr{position:absolute;right:12px;color:#e3b341;font-size:12px;pointer-events:none}
+.rbal-result{display:flex;gap:6px}
+.rbal-box{flex:1;background:#1c2128;border-radius:8px;padding:10px;text-align:center}
+.rbal-box-label{font-size:10px;color:#6e7681;margin-bottom:4px}
+.rbal-box-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}
+.warn-bar{border-radius:10px;padding:12px;text-align:center;font-size:12px;font-weight:600;margin-top:4px}
+
+/* 모달 */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:flex;align-items:flex-end}
+.modal{background:#161b22;border-radius:16px 16px 0 0;width:100%;padding:20px;max-height:88vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;color:#58a6ff;margin-bottom:6px}
+.modal-sub{font-size:12px;color:#6e7681;margin-bottom:14px}
+.save-textarea{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#3fb950;font-family:'DM Mono',monospace;font-size:11px;padding:12px;outline:none;height:110px;resize:none}
+.field-label{font-size:11px;color:#6e7681;margin-bottom:4px;margin-top:10px}
+.field{width:100%;background:#1c2128;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-family:'DM Mono',monospace;font-size:14px;padding:9px 12px;outline:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+.btn-primary{flex:1;background:#58a6ff;border:none;color:#000;border-radius:8px;padding:13px;font-weight:700;font-size:14px;cursor:pointer}
+.btn-secondary{flex:1;background:#1c2128;border:1px solid #30363d;color:#8b949e;border-radius:8px;padding:13px;font-size:14px;cursor:pointer}
+.btn-gold{flex:1;background:rgba(227,179,65,0.15);border:1px solid rgba(227,179,65,0.3);color:#e3b341;border-radius:8px;padding:13px;font-weight:700;font-size:14px;cursor:pointer}
+.save-msg{text-align:center;font-size:12px;color:#3fb950;margin-top:8px;min-height:16px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hdr-top">
+    <div>
+      <div class="title">📊 <span>투자</span> 포트폴리오</div>
+      <div class="sub">실시간 리밸런싱 계산기</div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn gold" onclick="openSave()">💾 저장</button>
+      <button class="hdr-btn" id="editBtn" onclick="toggleEdit()">✏️ 편집</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab on"  onclick="showTab(0,this)">전체현황</button>
+    <button class="tab"     onclick="showTab(1,this)">계좌별수정</button>
+    <button class="tab"     onclick="showTab(2,this)">리밸런싱</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">총 자산</div><div class="stat-val" id="s-total" style="color:#58a6ff">-</div></div>
+  <div class="stat"><div class="stat-label">주식비중</div><div class="stat-val" id="s-stock" style="color:#3fb950">-</div></div>
+  <div class="stat"><div class="stat-label">현금비중</div><div class="stat-val" id="s-cash" style="color:#e3b341">-</div></div>
+</div>
+
+<!-- 현재 vs 목표 비교표 (리밸런싱 탭에서만) -->
+<div class="cmp-wrap" id="cmp-wrap">
+  <div class="cmp-box">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>총 자산</th>
+          <th>주식비중</th>
+          <th>현금비중</th>
+        </tr>
+      </thead>
+      <tbody id="cmp-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="body">
+  <div id="tab0"></div>
+  <div id="tab1" style="display:none"></div>
+  <div id="tab2" style="display:none"></div>
+</div>
+
+<!-- 저장 모달 -->
+<div class="modal-bg" id="saveModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title">💾 데이터 저장 / 불러오기</div>
+    <div class="modal-sub">수정한 내용은 이 브라우저에 <b>자동 저장</b>돼요. 다른 기기/브라우저로 옮기려면 아래 텍스트를 복사해서 불러오기 하세요.</div>
+    <textarea class="save-textarea" id="saveData" readonly></textarea>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="copyData()">📋 복사</button>
+      <button class="btn-gold" onclick="loadData()">📥 불러오기</button>
+      <button class="btn-secondary" onclick="closeSave()">닫기</button>
+    </div>
+    <div class="save-msg" id="save-msg"></div>
+  </div>
+</div>
+
+<!-- 종목 편집 모달 -->
+<div class="modal-bg" id="editModal" style="display:none">
+  <div class="modal">
+    <div class="modal-title" id="edit-title">종목 수정</div>
+    <div class="field-label">종목명</div>
+    <input class="field" id="m-name" placeholder="종목명">
+    <div class="field-label">분류</div>
+    <select class="field" id="m-tag">
+      <option value="kr">KR (국내주식)</option>
+      <option value="us">US (해외주식)</option>
+      <option value="bond">채권</option>
+      <option value="cash">현금</option>
+    </select>
+    <div class="grid2" id="m-vals"></div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="saveModal()">저장</button>
+      <button class="btn-secondary" onclick="closeEdit()">취소</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ACCOUNTS = ['퇴직연금','연금저축','달러계좌','엔화계좌','국내잔고','현대차증권','ISA'];
+const TAG_LABEL = {kr:'KR', us:'US', bond:'채권', cash:'현금'};
+const TC = {
+  kr:  {bg:'rgba(88,166,255,0.15)', text:'#58a6ff'},
+  us:  {bg:'rgba(63,185,80,0.15)',  text:'#3fb950'},
+  bond:{bg:'rgba(227,179,65,0.15)',text:'#e3b341'},
+  cash:{bg:'rgba(139,148,158,0.2)',text:'#8b949e'}
+};
+
+var DEFAULT_HOLDINGS = [
+  {id:1, name:'삼성전자',   tag:'kr',   vals:[0,0,0,0,5967,0,0]},
+  {id:2, name:'하이닉스',   tag:'kr',   vals:[0,0,0,0,4236,0,0]},
+  {id:3, name:'채권',       tag:'bond', vals:[1700,0,0,0,0,0,0]},
+  {id:4, name:'미국반도체', tag:'us',   vals:[2000,3000,0,0,0,0,0]},
+  {id:5, name:'광통신',     tag:'us',   vals:[0,500,0,0,0,0,0]},
+  {id:6, name:'엔비디아',   tag:'us',   vals:[0,0,2014,0,0,0,0]},
+  {id:7, name:'SK텔레콤',   tag:'kr',   vals:[0,0,0,0,0,0,2000]},
+  {id:8, name:'나스닥100',  tag:'us',   vals:[0,0,19,0,0,0,0]},
+  {id:9, name:'현금',       tag:'cash', vals:[124,3240,7543,2200,26242,10670,500]},
+];
+
+// localStorage에서 불러오기, 없으면 기본값 사용
+function loadFromStorage(){
+  try {
+    var saved = localStorage.getItem('portfolio_data');
+    if(saved){ var parsed=JSON.parse(saved); if(Array.isArray(parsed)&&parsed.length>0) return parsed; }
+  } catch(e){}
+  return DEFAULT_HOLDINGS.map(function(h){ return {id:h.id,name:h.name,tag:h.tag,vals:h.vals.slice()}; });
+}
+
+function saveToStorage(){
+  try { localStorage.setItem('portfolio_data', JSON.stringify(holdings)); } catch(e){}
+}
+
+let holdings = loadFromStorage();
+
+let editMode=false, currentTab=0, modalIdx=-1;
+let targets={}, addInvest=0, inlineEdit=null;
+
+const rt  = h => h.vals.reduce((a,b)=>a+b, 0);
+const gt  = () => holdings.reduce((a,h)=>a+rt(h), 0);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+// 목표비중: targets에 입력된 값 우선, 없으면 현재비중 반올림
+function tgtPct(h, i) {
+  if (targets[i] !== undefined) return targets[i];
+  var g = gt();
+  return g ? Math.round(rt(h) / g * 100) : 0;
+}
+
+function toggleEdit(){
+  editMode=!editMode; inlineEdit=null;
+  var btn=document.getElementById('editBtn');
+  btn.textContent=editMode?'✓ 완료':'✏️ 편집';
+  btn.className='hdr-btn'+(editMode?' on':'');
+  renderAll();
+}
+
+function showTab(i, el){
+  currentTab=i; inlineEdit=null;
+  [0,1,2].forEach(function(t){ document.getElementById('tab'+t).style.display=t===i?'block':'none'; });
+  document.querySelectorAll('.tab').forEach(function(t,ti){ t.className='tab'+(ti===i?' on':''); });
+  renderAll();
+}
+
+// ── 통계 + 비교표 ──
+function renderStats(){
+  var g=gt();
+  var stock=holdings.filter(function(h){return h.tag!=='cash';}).reduce(function(a,h){return a+rt(h);},0);
+  var cash =holdings.filter(function(h){return h.tag==='cash';}).reduce(function(a,h){return a+rt(h);},0);
+  var curStockPct = g ? stock/g*100 : 0;
+  var curCashPct  = g ? cash/g*100  : 0;
+
+  document.getElementById('s-total').textContent=fmt(g)+'만';
+  document.getElementById('s-stock').textContent=curStockPct.toFixed(1)+'%';
+  document.getElementById('s-cash').textContent =curCashPct.toFixed(1)+'%';
+
+  var cmpWrap=document.getElementById('cmp-wrap');
+  var hasTargets=Object.keys(targets).length>0;
+
+  if(currentTab===2 && hasTargets){
+    cmpWrap.style.display='block';
+    var newTotal=g+addInvest;
+
+    // 목표 주식/현금 금액 계산
+    // targets에 입력된 종목 → 목표비중 × newTotal
+    // 입력 안한 종목 → 현재 금액 그대로
+    var goalStock=0, goalCash=0;
+    holdings.forEach(function(h,i){
+      var goalAmt = (targets[i]!==undefined) ? targets[i]/100*newTotal : rt(h);
+      if(h.tag==='cash') goalCash+=goalAmt; else goalStock+=goalAmt;
+    });
+    var realTotal=goalStock+goalCash;
+    var tgtStockPct=realTotal ? goalStock/realTotal*100 : 0;
+    var tgtCashPct =realTotal ? goalCash/realTotal*100  : 0;
+    var dStock=tgtStockPct-curStockPct;
+    var dCash =tgtCashPct-curCashPct;
+    var dTotal=addInvest;
+
+    function deltaSpan(d){
+      if(Math.abs(d)<0.1) return '';
+      var color=d>0?'#3fb950':'#f78166';
+      var sign=d>0?'+':'';
+      return '<span class="delta" style="color:'+color+'">('+sign+d.toFixed(1)+'%)</span>';
+    }
+    function deltaAmtSpan(d){
+      if(d===0) return '';
+      var color=d>0?'#3fb950':'#f78166';
+      var sign=d>0?'+':'';
+      return '<span class="delta" style="color:'+color+'">('+sign+fmt(d)+')</span>';
+    }
+
+    document.getElementById('cmp-body').innerHTML=
+      '<tr>'+
+        '<td>현재</td>'+
+        '<td style="color:#58a6ff">'+fmt(g)+'만</td>'+
+        '<td style="color:#3fb950">'+curStockPct.toFixed(1)+'%</td>'+
+        '<td style="color:#e3b341">'+curCashPct.toFixed(1)+'%</td>'+
+      '</tr>'+
+      '<tr>'+
+        '<td>목표</td>'+
+        '<td style="color:#58a6ff">'+fmt(newTotal)+'만'+deltaAmtSpan(dTotal)+'</td>'+
+        '<td style="color:#3fb950">'+tgtStockPct.toFixed(1)+'%'+deltaSpan(dStock)+'</td>'+
+        '<td style="color:#e3b341">'+tgtCashPct.toFixed(1)+'%'+deltaSpan(dCash)+'</td>'+
+      '</tr>';
+  } else {
+    cmpWrap.style.display='none';
+  }
+}
+
+// ── 탭0: 전체현황 ──
+function renderTab0(){
+  var g=gt();
+  var rows=holdings.map(function(h,i){
+    var total=rt(h);
+    var pct=g?total/g*100:0;
+    var barW=Math.min(pct/70*100,100);
+    var barColor=h.tag==='cash'||h.tag==='bond'?'#e3b341':'#58a6ff';
+    var isInline=inlineEdit&&inlineEdit.hIdx===i;
+
+    var totalCell;
+    if(isInline){
+      totalCell='<input class="inline-input" id="il-input" type="number" value="'+total+'" onblur="commitInline('+i+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()">';
+    } else if(h.tag==='cash'){
+      totalCell='<span class="cash-val" onclick="startInline('+i+')">'+fmt(total)+'</span>';
+    } else {
+      totalCell='<span style="color:#58a6ff;font-weight:600">'+fmt(total)+'</span>';
+    }
+
+    var lastCol=editMode
+      ?'<div class="action-cell"><button class="btn-mod" onclick="openEdit('+i+')">수정</button><button class="btn-del" onclick="delRow('+i+')">삭제</button></div>'
+      :'<div class="bar-cell"><span style="color:#6e7681;font-size:11px">'+pct.toFixed(1)+'%</span><div class="bar-bg"><div class="bar-fill" style="width:'+barW+'%;background:'+barColor+'"></div></div></div>';
+
+    return '<tr>'+
+      '<td><span>'+h.name+'</span><span class="tag" style="background:'+TC[h.tag].bg+';color:'+TC[h.tag].text+'">'+TAG_LABEL[h.tag]+'</span></td>'+
+      '<td>'+totalCell+'</td>'+
+      '<td>'+lastCol+'</td>'+
+    '</tr>';
+  }).join('');
+
+  document.getElementById('tab0').innerHTML=
+    '<div class="overview-wrap">'+
+      '<table class="ov">'+
+        '<thead><tr>'+
+          '<th style="text-align:left">종목</th>'+
+          '<th>합계(만원)</th>'+
+          '<th style="min-width:90px">'+(editMode?'관리':'비중')+'</th>'+
+        '</tr></thead>'+
+        '<tbody>'+rows+'</tbody>'+
+        '<tfoot><tr>'+
+          '<td>합  계</td>'+
+          '<td style="color:#58a6ff">'+fmt(g)+'</td>'+
+          '<td style="color:#6e7681">100%</td>'+
+        '</tr></tfoot>'+
+      '</table>'+
+    '</div>'+
+    (editMode?'<button class="add-row-btn" onclick="openAdd()">+ 종목 추가</button>':'')+
+    '<p class="hint">💡 현금(노란 숫자)을 탭하면 바로 수정 | 계좌별 수정은 2번 탭에서</p>';
+
+  if(inlineEdit){ var el=document.getElementById('il-input'); if(el){el.focus();el.select();} }
+}
+
+function startInline(hIdx){ inlineEdit={hIdx:hIdx}; renderTab0(); }
+function commitInline(hIdx, rawVal){
+  var v=Math.max(0,parseFloat(rawVal)||0);
+  var h=holdings[hIdx];
+  var diff=v-rt(h);
+  var newVals=h.vals.slice();
+  newVals[4]=Math.max(0,newVals[4]+diff);
+  holdings[hIdx]={id:h.id,name:h.name,tag:h.tag,vals:newVals};
+  inlineEdit=null;
+  saveToStorage();
+  renderAll();
+}
+
+// ── 탭1: 계좌별 수정 ──
+function renderTab1(){
+  var html=ACCOUNTS.map(function(acc,ai){
+    var accTotal=holdings.reduce(function(a,h){return a+h.vals[ai];},0);
+    var itemRows=holdings.map(function(h,hi){
+      return '<div class="acc-item">'+
+        '<span class="acc-item-name">'+h.name+'</span>'+
+        '<input class="acc-item-input" type="number" value="'+(h.vals[ai]||'')+'" placeholder="0" oninput="updateVal('+hi+','+ai+',this.value)">'+
+      '</div>';
+    }).join('');
+    return '<div class="acc-card">'+
+      '<div class="acc-name">'+acc+'</div>'+
+      '<div class="acc-total" style="color:#58a6ff" id="acc-total-'+ai+'">'+fmt(accTotal)+'</div>'+
+      '<div class="acc-unit">만원</div>'+
+      itemRows+
+    '</div>';
+  }).join('');
+  document.getElementById('tab1').innerHTML=
+    '<p style="font-size:12px;color:#6e7681;margin-bottom:10px;text-align:center">계좌별 금액을 수정하면 전체현황에 바로 반영돼요</p>'+
+    '<div class="acc-grid">'+html+'</div>';
+}
+
+function updateVal(hIdx, ai, rawVal){
+  var v=Math.max(0,parseFloat(rawVal)||0);
+  holdings[hIdx].vals[ai]=v;
+  saveToStorage();
+  renderStats();
+  var el=document.getElementById('acc-total-'+ai);
+  if(el){ var t=holdings.reduce(function(a,h){return a+h.vals[ai];},0); el.textContent=fmt(t); }
+}
+
+// ── 탭2: 리밸런싱 ──
+function setTarget(i, v){ targets[i]=Math.max(0,Math.min(100,parseInt(v)||0)); renderTab2(); renderStats(); }
+function changeAdd(delta){ addInvest=Math.max(0,addInvest+delta); renderTab2(); renderStats(); }
+
+function renderTab2(){
+  var g=gt();
+  var newTotal=g+addInvest;
+  var sumT=holdings.reduce(function(a,h,i){return a+tgtPct(h,i);},0);
+  var warnOk=Math.abs(sumT-100)<1;
+  var opts=Array.from({length:101},function(_,k){return k;});
+
+  var html='<div class="add-box">'+
+    '<div class="add-label">💰 추가 투자금</div>'+
+    '<div class="stepper">'+
+      '<button class="step-btn" onclick="changeAdd(-500)">−</button>'+
+      '<input class="step-input" type="number" value="'+(addInvest||'')+'" placeholder="0" oninput="addInvest=parseFloat(this.value)||0;renderTab2();renderStats();">'+
+      '<button class="step-btn" onclick="changeAdd(500)">+</button>'+
+      '<span class="step-unit">만원</span>'+
+    '</div>'+
+    '<div class="add-info">추가 후 총자산 <span style="color:#e6edf3;font-family:\'DM Mono\',monospace">'+fmt(newTotal)+'만원</span></div>'+
+  '</div>';
+
+  html+=holdings.map(function(h,i){
+    var total=rt(h);
+    var tgt=tgtPct(h,i);
+    var goal=tgt/100*newTotal;
+    var needed=goal-total;
+    var nColor=needed>0.5?'#3fb950':needed<-0.5?'#f78166':'#6e7681';
+    var nTxt=needed>0.5?'▲ +'+fmt(needed)+'만':needed<-0.5?'▼ '+fmt(Math.abs(needed))+'만':'✓ 유지';
+    var selectOpts=opts.map(function(k){return '<option value="'+k+'"'+(k===tgt?' selected':'')+'>'+k+'%</option>';}).join('');
+
+    return '<div class="rbal-card">'+
+      '<div class="rbal-top">'+
+        '<div><span class="rbal-name">'+h.name+'</span><span class="tag" style="background:'+TC[h.tag].bg+';color:'+TC[h.tag].text+';margin-left:6px">'+TAG_LABEL[h.tag]+'</span></div>'+
+        '<span class="rbal-cur">현재 '+fmt(total)+'만</span>'+
+      '</div>'+
+      '<div class="pct-select-wrap">'+
+        '<span class="pct-label">목표비중</span>'+
+        '<div class="pct-select-arr">'+
+          '<select class="pct-select" onchange="setTarget('+i+',this.value)">'+selectOpts+'</select>'+
+          '<span class="pct-arr">▾</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="rbal-result">'+
+        '<div class="rbal-box"><div class="rbal-box-label">목표금액</div><div class="rbal-box-val" style="color:#58a6ff">'+fmt(goal)+'만</div></div>'+
+        '<div class="rbal-box"><div class="rbal-box-label">필요금액</div><div class="rbal-box-val" style="color:'+nColor+'">'+nTxt+'</div></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  html+='<div class="warn-bar" style="background:'+(warnOk?'rgba(63,185,80,0.08)':'rgba(247,129,102,0.08)')+';color:'+(warnOk?'#3fb950':'#f78166')+'">'+
+    (warnOk?'✅ 목표비중 합계 = 100%':'⚠️ 합계 '+sumT+'% — 100%로 맞춰주세요')+
+  '</div>';
+
+  document.getElementById('tab2').innerHTML=html;
+}
+
+// ── 저장/불러오기 ──
+function openSave(){
+  document.getElementById('saveData').value=JSON.stringify(holdings);
+  document.getElementById('saveModal').style.display='flex';
+  document.getElementById('save-msg').textContent='';
+}
+function closeSave(){ document.getElementById('saveModal').style.display='none'; }
+function copyData(){
+  var ta=document.getElementById('saveData');
+  ta.select(); ta.setSelectionRange(0,99999);
+  try{ navigator.clipboard.writeText(ta.value); }catch(e){ try{ document.execCommand('copy'); }catch(e2){} }
+  document.getElementById('save-msg').textContent='✅ 복사됐어요! 메모장에 붙여넣기 해두세요';
+}
+function loadData(){
+  var txt=prompt('저장해둔 데이터를 붙여넣어 주세요:');
+  if(!txt)return;
+  try{
+    var parsed=JSON.parse(txt);
+    if(Array.isArray(parsed)){ holdings=parsed; saveToStorage(); targets={}; closeSave(); renderAll(); }
+    else alert('올바른 데이터가 아니에요');
+  }catch(e){ alert('올바른 데이터가 아니에요'); }
+}
+
+// ── 종목 편집 ──
+function openEdit(i){
+  modalIdx=i;
+  var h=holdings[i];
+  document.getElementById('edit-title').textContent='종목 수정';
+  document.getElementById('m-name').value=h.name;
+  document.getElementById('m-tag').value=h.tag;
+  document.getElementById('m-vals').innerHTML=ACCOUNTS.map(function(acc,ai){
+    return '<div><div class="field-label">'+acc+'(만원)</div><input class="field" type="number" id="mv'+ai+'" value="'+(h.vals[ai]||'')+'" placeholder="0"></div>';
+  }).join('');
+  document.getElementById('editModal').style.display='flex';
+}
+function openAdd(){
+  modalIdx=-1;
+  document.getElementById('edit-title').textContent='종목 추가';
+  document.getElementById('m-name').value='';
+  document.getElementById('m-tag').value='kr';
+  document.getElementById('m-vals').innerHTML=ACCOUNTS.map(function(acc,ai){
+    return '<div><div class="field-label">'+acc+'(만원)</div><input class="field" type="number" id="mv'+ai+'" value="" placeholder="0"></div>';
+  }).join('');
+  document.getElementById('editModal').style.display='flex';
+}
+function saveModal(){
+  var name=document.getElementById('m-name').value.trim();
+  if(!name)return;
+  var tag=document.getElementById('m-tag').value;
+  var vals=ACCOUNTS.map(function(_,ai){ return parseFloat(document.getElementById('mv'+ai).value)||0; });
+  if(modalIdx>=0) holdings[modalIdx]={id:holdings[modalIdx].id,name:name,tag:tag,vals:vals};
+  else holdings.push({id:Date.now(),name:name,tag:tag,vals:vals});
+  saveToStorage();
+  closeEdit(); renderAll();
+}
+function closeEdit(){ document.getElementById('editModal').style.display='none'; }
+function delRow(i){
+  if(confirm(holdings[i].name+' 삭제할까요?')){ holdings.splice(i,1); saveToStorage(); renderAll(); }
+}
+
+function renderAll(){
+  renderStats();
+  if(currentTab===0) renderTab0();
+  if(currentTab===1) renderTab1();
+  if(currentTab===2) renderTab2();
+}
+
+renderAll();
+</script>
+</body>
+</html>
