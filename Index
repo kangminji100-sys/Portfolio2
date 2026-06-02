@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>투자 포트폴리오</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --warn: #f78166;
+    --gold: #e3b341;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --buy: #3fb950;
+    --sell: #f78166;
+    --hold: #58a6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px 24px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+  header h1 span { color: var(--accent); }
+  .header-sub { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px 0; }
+  .total-card {
+    background: linear-gradient(135deg, #1c2128, #161b22);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+  }
+  .total-num { font-family: 'DM Mono', monospace; font-size: 36px; font-weight: 500; color: var(--accent); letter-spacing: -1px; }
+  .total-label { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+  .total-divider { width: 1px; height: 48px; background: var(--border); }
+  .section-title { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: var(--text3); text-transform: uppercase; margin-bottom: 16px; padding-left: 2px; }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 32px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: var(--surface2); font-size: 11px; font-weight: 500; letter-spacing: 0.8px; color: var(--text3); text-transform: uppercase; padding: 12px 16px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  thead th:first-child { text-align: left; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(88,166,255,0.04); }
+  tbody td { padding: 14px 16px; font-size: 14px; text-align: right; font-family: 'DM Mono', monospace; white-space: nowrap; }
+  tbody td:first-child { text-align: left; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; font-size: 14px; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 500; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; vertical-align: middle; font-family: 'DM Mono', monospace; }
+  .tag-kr  { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-us  { background: rgba(63,185,80,0.15);  color: var(--accent2); }
+  .tag-bond{ background: rgba(227,179,65,0.15); color: var(--gold); }
+  .tag-cash{ background: rgba(139,148,158,0.2); color: var(--text2); }
+  .bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .bar-bg { width: 60px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s; }
+  tfoot td { padding: 14px 16px; font-size: 14px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 700; color: var(--text); background: var(--surface2); border-top: 1px solid var(--border); }
+  tfoot td:first-child { text-align: left; font-family: 'Noto Sans KR', sans-serif; }
+  .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 32px; }
+  .account-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; transition: border-color 0.2s; }
+  .account-card:hover { border-color: var(--accent); }
+  .account-name { font-size: 11px; color: var(--text3); margin-bottom: 8px; font-weight: 500; }
+  .account-amount { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; color: var(--text); }
+  .account-unit { font-size: 10px; color: var(--text3); margin-top: 4px; }
+  .calc-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 32px; }
+  .calc-header { background: var(--surface2); padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .calc-header-title { font-size: 14px; font-weight: 700; }
+  .add-invest-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+  .add-invest-row input { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--accent); font-family: 'DM Mono', monospace; font-size: 14px; padding: 6px 10px; width: 120px; text-align: right; outline: none; transition: border-color 0.2s; }
+  .add-invest-row input:focus { border-color: var(--accent); }
+  .calc-wrap { overflow-x: auto; }
+  .calc-table { width: 100%; border-collapse: collapse; min-width: 520px; }
+  .calc-table th { background: var(--surface2); font-size: 11px; font-weight: 500; letter-spacing: 0.8px; color: var(--text3); text-transform: uppercase; padding: 10px 16px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .calc-table th:first-child { text-align: left; }
+  .calc-table td { padding: 12px 16px; font-size: 13px; text-align: right; font-family: 'DM Mono', monospace; border-bottom: 1px solid rgba(48,54,61,0.5); white-space: nowrap; }
+  .calc-table td:first-child { text-align: left; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; }
+  .calc-table tr:last-child td { border-bottom: none; }
+  .calc-table tr:hover td { background: rgba(88,166,255,0.03); }
+  .target-input { background: rgba(227,179,65,0.08); border: 1px solid rgba(227,179,65,0.3); border-radius: 5px; color: var(--gold); font-family: 'DM Mono', monospace; font-size: 13px; padding: 4px 8px; width: 72px; text-align: center; outline: none; transition: all 0.2s; }
+  .target-input:focus { border-color: var(--gold); background: rgba(227,179,65,0.12); }
+  .badge-buy  { color: var(--buy);  font-weight: 500; }
+  .badge-sell { color: var(--sell); font-weight: 500; }
+  .badge-hold { color: var(--hold); }
+  .calc-foot td { padding: 12px 16px; font-size: 13px; text-align: right; font-family: 'DM Mono', monospace; font-weight: 700; background: var(--surface2); border-top: 1px solid var(--border); }
+  .calc-foot td:first-child { text-align: left; font-family: 'Noto Sans KR', sans-serif; }
+  .warning-bar { padding: 10px 16px; font-size: 12px; text-align: center; border-top: 1px solid var(--border); font-weight: 500; transition: all 0.2s; }
+  .warn-ok  { background: rgba(63,185,80,0.08);  color: var(--accent2); }
+  .warn-bad { background: rgba(247,129,102,0.08); color: var(--warn); }
+  @media (max-width: 700px) {
+    .container { padding: 20px 14px 0; }
+    .total-card { padding: 18px 20px; gap: 20px; }
+    .total-num { font-size: 26px; }
+    .total-divider { display: none; }
+    .accounts-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 <span>투자</span> 포트폴리오</h1>
+  <div class="header-sub">실시간 리밸런싱 계산기</div>
+</header>
+<div class="container">
+  <div class="total-card">
+    <div>
+      <div class="total-label">총 자산</div>
+      <div class="total-num" id="totalAmt">0</div>
+      <div class="header-sub">만원</div>
+    </div>
+    <div class="total-divider"></div>
+    <div>
+      <div class="total-label">주식 비중</div>
+      <div class="total-num" id="stockRatio" style="color:var(--accent2)">0%</div>
+    </div>
+    <div class="total-divider"></div>
+    <div>
+      <div class="total-label">현금 비중</div>
+      <div class="total-num" id="cashRatio" style="color:var(--gold)">0%</div>
+    </div>
+  </div>
+  <div class="section-title">보유 현황</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>종목</th>
+          <th>퇴직연금</th>
+          <th>연금저축</th>
+          <th>달러계좌</th>
+          <th>엔화계좌</th>
+          <th>국내잔고</th>
+          <th>현대차증권</th>
+          <th>ISA</th>
+          <th>합계</th>
+          <th>비중</th>
+        </tr>
+      </thead>
+      <tbody id="holdingsTbody"></tbody>
+      <tfoot id="holdingsFoot"></tfoot>
+    </table>
+  </div>
+  <div class="section-title">계좌별 요약</div>
+  <div class="accounts-grid" id="accountsGrid"></div>
+  <div class="section-title">리밸런싱 계산기</div>
+  <div class="calc-box">
+    <div class="calc-header">
+      <div class="calc-header-title">🎯 목표 비중 설정</div>
+      <div class="add-invest-row">
+        <span>추가 투자금</span>
+        <input type="number" id="addInvest" value="0" min="0" step="100" placeholder="0">
+        <span>만원</span>
+      </div>
+    </div>
+    <div class="calc-wrap">
+      <table class="calc-table">
+        <thead>
+          <tr>
+            <th>종목</th>
+            <th>현재금액</th>
+            <th>현재비중</th>
+            <th>목표비중</th>
+            <th>목표금액</th>
+            <th>필요금액</th>
+            <th>액션</th>
+          </tr>
+        </thead>
+        <tbody id="calcTbody"></tbody>
+        <tfoot class="calc-foot" id="calcFoot"></tfoot>
+      </table>
+    </div>
+    <div class="warning-bar warn-ok" id="warnBar">✅ 목표비중 합계 = 100%</div>
+  </div>
+</div>
+<script>
+const ACCOUNTS = ['퇴직연금','연금저축','달러계좌','엔화계좌','국내잔고','현대차증권','ISA'];
+let holdings = [
+  { name:'삼성전자',  tag:'kr',   vals:[0,    0,    0,    0,    5967, 0,     0   ] },
+  { name:'하이닉스',  tag:'kr',   vals:[0,    0,    0,    0,    4236, 0,     0   ] },
+  { name:'채권',      tag:'bond', vals:[1700, 0,    0,    0,    0,    0,     0   ] },
+  { name:'미국반도체',tag:'us',   vals:[2000, 3000, 0,    0,    0,    0,     0   ] },
+  { name:'광통신',    tag:'us',   vals:[0,    500,  0,    0,    0,    0,     0   ] },
+  { name:'엔비디아',  tag:'us',   vals:[0,    0,    2014, 0,    0,    0,     0   ] },
+  { name:'SK텔레콤',  tag:'kr',   vals:[0,    0,    0,    0,    0,    0,     2000] },
+  { name:'나스닥100', tag:'us',   vals:[0,    0,    19,   0,    0,    0,     0   ] },
+  { name:'현금',      tag:'cash', vals:[124,  3240, 7543, 2200, 26242,10670, 500 ] },
+];
+let targets = holdings.map(() => null);
+const tagLabel = { kr:'KR', us:'US', bond:'채권', cash:'현금' };
+const tagClass  = { kr:'tag-kr', us:'tag-us', bond:'tag-bond', cash:'tag-cash' };
+const rowTotal  = h => h.vals.reduce((a,b)=>a+b,0);
+const grandTotal= () => holdings.reduce((a,h)=>a+rowTotal(h),0);
+const stockTotal= () => holdings.filter(h=>h.tag!=='cash').reduce((a,h)=>a+rowTotal(h),0);
+const cashTotal = () => holdings.filter(h=>h.tag==='cash').reduce((a,h)=>a+rowTotal(h),0);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+function renderHoldings() {
+  const gt = grandTotal();
+  const tbody = document.getElementById('holdingsTbody');
+  tbody.innerHTML = '';
+  holdings.forEach(h => {
+    const rt = rowTotal(h), ratio = gt ? rt/gt : 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${h.name}<span class="tag ${tagClass[h.tag]}">${tagLabel[h.tag]}</span></td>
+      ${h.vals.map(v=>`<td>${v?fmt(v):''}</td>`).join('')}
+      <td style="color:var(--accent);font-weight:500">${fmt(rt)}</td>
+      <td><div class="bar-wrap"><span style="color:var(--text2)">${(ratio*100).toFixed(1)}%</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(ratio*100/75*100,100)}%;background:${h.tag==='cash'||h.tag==='bond'?'var(--gold)':'var(--accent)'}"></div></div>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+  const accTotals = ACCOUNTS.map((_,ai) => holdings.reduce((a,h)=>a+h.vals[ai],0));
+  document.getElementById('holdingsFoot').innerHTML = `<tr><td>합  계</td>
+    ${accTotals.map(v=>`<td>${v?fmt(v):''}</td>`).join('')}
+    <td style="color:var(--accent)">${fmt(gt)}</td><td style="color:var(--text2)">100%</td></tr>`;
+}
+
+function renderAccounts() {
+  const accTotals = ACCOUNTS.map((_,ai) => holdings.reduce((a,h)=>a+h.vals[ai],0));
+  document.getElementById('accountsGrid').innerHTML = ACCOUNTS.map((name,i)=>`
+    <div class="account-card">
+      <div class="account-name">${name}</div>
+      <div class="account-amount">${fmt(accTotals[i])}</div>
+      <div class="account-unit">만원</div>
+    </div>`).join('');
+}
+
+function renderCalc() {
+  const gt = grandTotal();
+  const addInvest = parseFloat(document.getElementById('addInvest').value)||0;
+  const newTotal = gt + addInvest;
+  const targetPcts = holdings.map((h,i) => targets[i] !== null ? targets[i] : (gt ? rowTotal(h)/gt*100 : 0));
+  const tbody = document.getElementById('calcTbody');
+  tbody.innerHTML = '';
+  holdings.forEach((h,i) => {
+    const rt = rowTotal(h), tgt = targetPcts[i];
+    const goalAmt = tgt/100 * newTotal, needed = goalAmt - rt;
+    const action = needed > 0.5 ? `<span class="badge-buy">▲ 매수</span>`
+                 : needed < -0.5? `<span class="badge-sell">▼ 매도</span>`
+                 : `<span class="badge-hold">✓ 유지</span>`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${h.name}</td><td>${fmt(rt)}</td>
+      <td style="color:var(--text2)">${(gt?rt/gt*100:0).toFixed(1)}%</td>
+      <td><input class="target-input" type="number" min="0" max="100" step="0.1" value="${tgt.toFixed(1)}" data-idx="${i}"></td>
+      <td style="color:var(--accent)">${fmt(goalAmt)}</td>
+      <td style="color:${needed>0.5?'var(--buy)':needed<-0.5?'var(--sell)':'var(--text2)'};font-weight:${Math.abs(needed)>0.5?600:400}">
+        ${needed>0.5?'+':''}${fmt(needed)}</td>
+      <td>${action}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.querySelectorAll('.target-input').forEach(inp => {
+    inp.addEventListener('input', e => { targets[+e.target.dataset.idx] = parseFloat(e.target.value)||0; renderCalc(); });
+  });
+  const sumTarget = targetPcts.reduce((a,b)=>a+b,0);
+  const totalNeeded = holdings.reduce((a,h,i)=>a+(targetPcts[i]/100*newTotal-rowTotal(h)),0);
+  document.getElementById('calcFoot').innerHTML = `<tr><td>합  계</td><td>${fmt(gt)}</td><td>100%</td>
+    <td style="color:${Math.abs(sumTarget-100)<0.1?'var(--accent2)':'var(--warn)'};font-weight:700">${sumTarget.toFixed(1)}%</td>
+    <td>${fmt(newTotal)}</td>
+    <td style="color:${Math.abs(totalNeeded)<1?'var(--text2)':'var(--accent)'}">${totalNeeded>0?'+':''}${fmt(totalNeeded)}</td><td></td></tr>`;
+  const bar = document.getElementById('warnBar');
+  if(Math.abs(sumTarget-100)<0.1){ bar.className='warning-bar warn-ok'; bar.textContent='✅ 목표비중 합계 = 100% (정상)'; }
+  else { bar.className='warning-bar warn-bad'; bar.textContent=`⚠️ 목표비중 합계 = ${sumTarget.toFixed(1)}% — 100%가 되도록 조정해주세요`; }
+}
+
+function renderAll() { renderStats(); renderHoldings(); renderAccounts(); renderCalc(); }
+function renderStats() {
+  const gt = grandTotal();
+  document.getElementById('totalAmt').textContent = fmt(gt);
+  document.getElementById('stockRatio').textContent = gt?(stockTotal()/gt*100).toFixed(1)+'%':'0%';
+  document.getElementById('cashRatio').textContent  = gt?(cashTotal()/gt*100).toFixed(1)+'%':'0%';
+}
+document.getElementById('addInvest').addEventListener('input', renderCalc);
+renderAll();
+</script>
+</body>
+</html>
